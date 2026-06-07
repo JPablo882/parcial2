@@ -42,4 +42,9 @@ export class AppComponent implements OnInit {
     localStorage.clear();
     this.router.navigate(['/']);
   }
+
+  // 🚀 NUEVO MÉTODO: Retorna el rol del encargado guardado en el login
+  getTipoEncargado(): string {
+    return localStorage.getItem('tipo_encargado') || 'dueno';
+  }
 }

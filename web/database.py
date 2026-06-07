@@ -15,7 +15,7 @@ if DATABASE_URL:
 
 # Fallback local (solo para pruebas en tu PC)
 if not DATABASE_URL:
-    DATABASE_URL = "postgresql://postgres:8521@localhost/auxilio_db"
+    DATABASE_URL = "postgresql://postgres:1234@localhost/auxilio_db"
 
 # Crear engine
 engine = create_engine(DATABASE_URL)

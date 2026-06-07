@@ -14,7 +14,7 @@
   <div *ngIf="!loading && esDueno" class="grid">
     <div class="card">
       <h2>Registrar nuevo encargado</h2>
-
+      
       <label>Nombre del encargado</label>
       <input [(ngModel)]="nombre" placeholder="Ej: Juan Pérez">
 
@@ -26,7 +26,14 @@
 
       <label>Contraseña</label>
       <input [(ngModel)]="password" type="password" placeholder="Contraseña">
-
+        
+      <div class="form-group">
+  <label for="tipoEncargado">Tipo de Encargado</label>
+  <select id="tipoEncargado" [(ngModel)]="tipoEncargado" name="tipoEncargado" class="form-control">
+    <option value="administrador">Administrador (Acceso Total)</option>
+    <option value="tecnico">Técnico (Solo Atención y Ruta)</option>
+  </select>
+</div>
       <button (click)="registrarEncargado()" [disabled]="guardando">
         {{ guardando ? 'Registrando...' : 'Registrar encargado' }}
       </button>

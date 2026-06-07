@@ -1,10 +1,11 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IncidentService } from '../../services/incident.service';
 import { Subscription, interval } from 'rxjs';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-
+import { ChangeDetectorRef } from '@angular/core';
 import { Incidente } from '../../models/incidente.model';
 import { Oferta } from '../../models/oferta.model';
 
@@ -28,7 +29,9 @@ export class TallerDashboardComponent implements OnInit, OnDestroy {
 
   constructor(
     private incidentService: IncidentService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -66,6 +69,7 @@ export class TallerDashboardComponent implements OnInit, OnDestroy {
         console.log('INCIDENTES RECIBIDOS:', data);
         this.incidentes = [...(data || [])];
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('ERROR CARGANDO INCIDENTES:', err);
@@ -132,6 +136,37 @@ export class TallerDashboardComponent implements OnInit, OnDestroy {
       }
     });
   }
+  verSolicitud(item: any): void {
+
+  console.log('ITEM COMPLETO:', item);
+  console.log('CLIENTE_ID:', item.cliente_id);
+  console.log('INCIDENTE_ID:', item.id);
+
+  localStorage.setItem(
+    'cliente_id',
+    String(item.cliente_id)
+  );
+
+  localStorage.setItem(
+    'incidente_id',
+    String(item.id)
+  );
+
+  console.log(
+    'LOCALSTORAGE CLIENTE:',
+    localStorage.getItem('cliente_id')
+  );
+
+  console.log(
+    'LOCALSTORAGE INCIDENTE:',
+    localStorage.getItem('incidente_id')
+  );
+
+  this.router.navigate([
+    '/cotizacion',
+    item.id
+  ]);
+}
 
   getBadgeClass(prioridad: string): string {
     const p = prioridad?.toLowerCase();

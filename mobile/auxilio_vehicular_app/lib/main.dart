@@ -1,47 +1,119 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'pantallas/registro_pantalla.dart';
 import 'pantallas/boton_panico_pantalla.dart';
 import 'pantallas/login_pantalla.dart';
-import 'widgets/notificacion_listener.dart';
 import 'pantallas/perfil_pantalla.dart';
 import 'pantallas/vehiculos_pantalla.dart';
-import 'pantallas/boton_panico_pantalla.dart';
 import 'pantallas/solicitud_atendida_pantalla.dart';
+import 'pantallas/configuracion_pantalla.dart';
+import 'pantallas/pagos_pantalla.dart';
+import 'pantallas/trazabilidad_mapa_pantalla.dart'; // 🚀 Asegúrate de que este import apunte bien a tu mapa
 import 'servicios/api_servicio.dart';
+import 'servicios/notificacion_servicio.dart';
+import 'servicios/sync_service.dart';
 
-void main() {
+// 🚀 1. CONTROLADOR NAVEGADOR GLOBAL PARA SEGUNDO PLANO (MODO OFFLINE)
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+// 🚀 CONTROLADOR GLOBAL DEL TEMA (MODO OSCURO)
+final ValueNotifier<ThemeMode> temaGlobalNotifier = ValueNotifier(
+  ThemeMode.light,
+);
+
+void main() async {
+  // Asegura la inicialización de canales nativos
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Inicializamos los servicios de forma asíncrona segura (Firebase)
+  try {
+    await NotificacionServicio.inicializarNotificaciones().timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {
+        print(
+          "⚠️ Tiempo de espera agotado al inicializar Firebase/Notificaciones, continuando arranque...",
+        );
+      },
+    );
+  } catch (e) {
+    print("⚠️ Error no bloqueante al arrancar servicios: $e");
+  }
+
+  // Cargamos preferencias del tema del usuario (Modo Oscuro/Claro)
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final modoOscuroActivo = prefs.getBool('modo_oscuro') ?? false;
+    temaGlobalNotifier.value = modoOscuroActivo
+        ? ThemeMode.dark
+        : ThemeMode.light;
+  } catch (e) {
+    print("⚠️ Error cargando preferencias de tema: $e");
+  }
+
+  // 🚀 2. ENCENDEMOS EL GUARDIÁN DE CONECTIVIDAD PARA COLA OFFLINE SINCRO
+  SyncService().escucharConectividad();
+
   runApp(const MiAplicacionAuxilio());
 }
 
 class MiAplicacionAuxilio extends StatelessWidget {
-  const MiAplicacionAuxilio({super.key});
+  const MiAplicacionAuxilio({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Auxilio Vehicular',
-      theme: ThemeData(primarySwatch: Colors.red),
-      initialRoute: '/login',
-      routes: {
-        '/login': (context) => const LoginPantalla(),
-        '/registro': (context) => const RegistroPantalla(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: temaGlobalNotifier,
+      builder: (_, modoActual, __) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Auxilio Vehicular',
 
-        '/home': (context) {
-          final args =
-              ModalRoute.of(context)!.settings.arguments
-                  as Map<String, dynamic>;
+          // 🚀 3. INYECTAMOS LA LLAVE GLOBAL REGISTRADA EN EL MOTOR GRÁFICO
+          navigatorKey: navigatorKey,
 
-          return PantallaPrincipal(
-            userId: args["user_id"],
-            nombre: args["name"],
-          );
-        },
+          theme: ThemeData(
+            primarySwatch: Colors.red,
+            brightness: Brightness.light,
+          ),
+          darkTheme: ThemeData(
+            brightness: Brightness.dark,
+            primarySwatch: Colors.red,
+          ),
+          themeMode: modoActual,
+          initialRoute: '/login', // 👈 Flujo transaccional real de entrada
+
+          routes: {
+            '/login': (context) => const LoginPantalla(),
+            '/registro': (context) => const RegistroPantalla(),
+            '/home': (context) {
+              final args =
+                  ModalRoute.of(context)!.settings.arguments
+                      as Map<String, dynamic>;
+              return PantallaPrincipal(
+                userId: args["user_id"],
+                nombre: args["name"],
+              );
+            },
+            // 🚀 4. ENTRADA ARQUITECTÓNICA EXIGIDA PARA EL REDIRECCIONAMIENTO AUTOMÁTICO OFFLINE
+            '/trazabilidad': (context) {
+              final args =
+                  ModalRoute.of(context)!.settings.arguments
+                      as Map<String, dynamic>;
+              return TrazabilidadMapaPantalla(
+                incidenteId: args["incidenteId"],
+                clienteId: args["clienteId"],
+              );
+            },
+          },
+        );
       },
     );
   }
 }
 
+// =============================================================================
+// CONTENEDOR CORE: PANTALLA PRINCIPAL (TABS NATIVOS)
+// =============================================================================
 class PantallaPrincipal extends StatefulWidget {
   final String userId;
   final String nombre;
@@ -65,6 +137,8 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       BotonPanicoPantalla(userId: widget.userId),
       VehiculosPantalla(userId: widget.userId),
       PerfilPantalla(userId: widget.userId),
+      ConfiguracionPantalla(userId: widget.userId),
+      PagosPantalla(userId: widget.userId),
     ];
 
     return Scaffold(
@@ -78,9 +152,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
               final data = await ApiServicio().obtenerSolicitudActiva(
                 widget.userId,
               );
-
               if (!context.mounted) return;
-
               if (data != null && data["activa"] == true) {
                 Navigator.push(
                   context,
@@ -102,13 +174,12 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
         ],
       ),
       body: paginas[index],
-
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: index,
         selectedItemColor: Colors.red,
-        onTap: (i) {
-          setState(() => index = i);
-        },
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
+        onTap: (i) => setState(() => index = i),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Inicio"),
           BottomNavigationBarItem(
@@ -116,6 +187,14 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
             label: "Vehículos",
           ),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Perfil"),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings),
+            label: "Configuración",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.credit_card),
+            label: "Pagos",
+          ),
         ],
       ),
     );

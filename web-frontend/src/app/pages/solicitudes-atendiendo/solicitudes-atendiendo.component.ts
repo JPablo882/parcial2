@@ -13,7 +13,7 @@ import { environment } from '../../../environments/environment';
 export class SolicitudesAtendiendoComponent implements OnInit, OnDestroy {
   solicitudes: any[] = [];
   loading = true;
-
+  
   private API_URL = environment.apiUrl;
   intervalId: any;
 
@@ -22,7 +22,7 @@ export class SolicitudesAtendiendoComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.cargarSolicitudes();
 
-    // 🔄 refresca cada 5 segundos
+    // 🔄 Refresca el listado de servicios en atención cada 5 segundos
     this.intervalId = setInterval(() => {
       this.cargarSolicitudes();
     }, 5000);
@@ -50,19 +50,22 @@ export class SolicitudesAtendiendoComponent implements OnInit, OnDestroy {
   }
 
   finalizarServicio(id: string): void {
-  if (!confirm('¿Confirmas que el servicio fue finalizado?')) return;
+    if (!confirm('¿Confirmas que el servicio fue finalizado correctamente?')) return;
 
-  this.http.put(`${this.API_URL}/incidentes/finalizar/${id}`, {})
-    .subscribe({
-      next: () => {
-        alert('Servicio finalizado correctamente');
-        this.solicitudes = this.solicitudes.filter(s => s.id !== id);
-      },
-      error: () => alert('No se pudo finalizar el servicio')
-    });
+    this.http.put(`${this.API_URL}/incidentes/finalizar/${id}`, {})
+      .subscribe({
+        next: () => {
+          alert('Servicio finalizado correctamente.');
+          // Filtramos localmente para quitarlo de la vista al instante
+          this.solicitudes = this.solicitudes.filter(s => s.id !== id);
+          this.cargarSolicitudes();
+        },
+        error: () => alert('No se pudo finalizar el servicio.')
+      });
   }
 
   ngOnDestroy(): void {
+    // Limpia el intervalo para evitar fugas de memoria al cambiar de pestaña
     if (this.intervalId) {
       clearInterval(this.intervalId);
     }

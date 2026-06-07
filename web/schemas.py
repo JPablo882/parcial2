@@ -1,7 +1,7 @@
 from pydantic import BaseModel, EmailStr, Field
-from typing import Optional
+from typing import Optional, List
 from datetime import datetime
-
+from pydantic import BaseModel
 # User schemas
 class UserBase(BaseModel):
     email: EmailStr
@@ -66,3 +66,28 @@ class IncidenteResponse(BaseModel):
 
     class Config:
         from_attributes = True
+        from typing import List
+
+# -------------------------
+# COTIZACIONES
+# -------------------------
+
+class ItemCotizacionCreate(BaseModel):
+    descripcion_servicio: str
+    costo: float
+
+
+class CotizacionCreate(BaseModel):
+    incidente_id: str
+    taller_id: str
+    cliente_id: str
+
+    descripcion_problema: str
+
+    tiempo_entrega_dias: int
+
+    items: List[ItemCotizacionCreate]
+  
+
+class PreguntaIA(BaseModel):
+    pregunta: str

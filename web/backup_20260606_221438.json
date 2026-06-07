@@ -1,0 +1,44 @@
+{
+    "usuarios": [
+        {
+            "id": "d2a967b9-09dd-479b-a629-8d870bd45cec",
+            "nombre": "juan pablo",
+            "email": "pablo@gmail.com",
+            "telefono": "70886655",
+            "rol": "taller"
+        },
+        {
+            "id": "2e9c127f-2d0e-4ccf-a094-6899fe7194de",
+            "nombre": "saul",
+            "email": "saul@gmail.com",
+            "telefono": "70000000",
+            "rol": "cliente"
+        }
+    ],
+    "incidentes": [
+        {
+            "id": "b150c40a-39d6-441a-8d48-ea60b9ad2df3",
+            "cliente_id": "2e9c127f-2d0e-4ccf-a094-6899fe7194de",
+            "status": "finalizado",
+            "prioridad": "Baja"
+        },
+        {
+            "id": "5b40be7d-ea1d-405c-a5d0-2ffe230854c5",
+            "cliente_id": "2e9c127f-2d0e-4ccf-a094-6899fe7194de",
+            "status": "finalizado",
+            "prioridad": "Baja"
+        }
+    ],
+    "cotizaciones": [
+        {
+            "id": "86f48537-e710-480d-8277-1dbe089e1966",
+            "estado": "aceptada",
+            "total": 34.0
+        },
+        {
+            "id": "7bd093c9-6242-4cfb-8777-dddf4af550d1",
+            "estado": "aceptada",
+            "total": 12.0
+        }
+    ]
+}

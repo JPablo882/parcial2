@@ -91,3 +91,27 @@ class Notificacion(Base):
     mensaje = Column(String)
     leido = Column(Boolean, default=False)
     fecha_creacion = Column(DateTime, default=datetime.datetime.utcnow)
+#--COTIZACION--------------------------------------
+# -- COTIZACION REAL SINCRONIZADA CON EL BACKEND --------------------------------------
+class Cotizacion(Base):
+    __tablename__ = "cotizaciones"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    incidente_id = Column(UUID(as_uuid=True), ForeignKey("incidentes.id"), nullable=False)
+    taller_id = Column(UUID(as_uuid=True), ForeignKey("talleres.id"), nullable=False)
+    cliente_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    descripcion_problema = Column(Text)
+    total = Column(Float, default=0)
+    tiempo_entrega_dias = Column(Integer)
+    estado = Column(String, default="pendiente")
+    fecha_creacion = Column(DateTime, default=datetime.datetime.utcnow)
+
+
+class DetalleCotizacion(Base):
+    # 🚀 CORRECCIÓN: Forzamos el nombre de tabla en plural que busca main_actualizado.py
+    __tablename__ = "detalle_cotizaciones" 
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    cotizacion_id = Column(UUID(as_uuid=True), ForeignKey("cotizaciones.id", ondelete="CASCADE"), nullable=False)
+    descripcion_servicio = Column(Text)
+    costo = Column(Float)

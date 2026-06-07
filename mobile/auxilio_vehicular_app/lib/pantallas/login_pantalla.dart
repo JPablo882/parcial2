@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../servicios/api_servicio.dart';
+import '../servicios/notificacion_servicio.dart'; // 👈 1. Importamos tu servicio de notificaciones
 
 class LoginPantalla extends StatefulWidget {
   const LoginPantalla({super.key});
@@ -37,6 +38,12 @@ class _LoginPantallaState extends State<LoginPantalla> {
     if (!mounted) return;
 
     if (respuesta != null) {
+      // 🔥 2. GATILLO VISUAL: Lanza la notificación local inmediatamente antes del cambio de pantalla
+      await NotificacionServicio.mostrarNotificacionBarra(
+        "¡Bienvenido Nuevamente! 👋",
+        "Hola ${respuesta['name']}, nos alegra verte de nuevo. ¿Qué auxilio necesitas hoy?",
+      );
+
       Navigator.pushReplacementNamed(
         context,
         '/home',

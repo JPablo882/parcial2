@@ -1,0 +1,195 @@
+<div class="contenedor">
+
+  <div class="titulo">
+    <h1>📊 Reportes y Auditoría</h1>
+    <p>Generación de reportes, respaldos y análisis del sistema.</p>
+  </div>
+
+  <!-- REPORTES -->
+
+  <div class="card">
+
+    <h2>📄 Generador de Reportes</h2>
+
+    <label>Descripción del reporte</label>
+
+    <input
+      type="text"
+      placeholder="Reporte mensual de incidentes..." />
+
+    <div class="fechas">
+
+      <div>
+        <label>Fecha Inicio</label>
+        <input type="date">
+      </div>
+
+      <div>
+        <label>Fecha Fin</label>
+        <input type="date">
+      </div>
+
+    </div>
+
+    <div class="botones">
+
+      <button
+        class="btn-pdf"
+        (click)="descargarPDF()">
+        📄 REPORTE PDF
+      </button>
+
+      <button
+        class="excel"
+        (click)="descargarExcel()">
+        📊 REPORTE EXCEL
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- BACKUP -->
+
+  <div class="card">
+
+    <h2>💾 Respaldo del Sistema</h2>
+
+    <p>
+      Descargue una copia de seguridad del sistema.
+    </p>
+
+    <button
+      class="backup"
+      (click)="descargarBackup()">
+      💾 DESCARGAR BACKUP
+    </button>
+
+  </div>
+
+  <!-- RESTAURAR -->
+
+  <div class="card">
+
+    <h2>🔄 Restauración</h2>
+
+    <p>
+      Restaure información desde un respaldo JSON.
+    </p>
+
+    <label class="restore">
+
+      🔄 RESTAURAR BACKUP
+
+      <input
+        type="file"
+        accept=".json"
+        hidden
+        (change)="restaurarBackup($event)">
+
+    </label>
+
+  </div>
+
+  <!-- CONSULTAR IA -->
+
+  <div class="card">
+
+    <h2>🤖 Asistente IA</h2>
+
+    <p>
+      Realice consultas sobre la base de datos.
+    </p>
+
+    <input
+      type="text"
+      placeholder="Ej: ¿Cuántos incidentes pendientes existen?"
+      [(ngModel)]="preguntaIA">
+
+    <br><br>
+
+    <button
+      class="ia"
+      (click)="consultarIA()">
+
+      🤖 CONSULTAR IA
+
+    </button>
+
+    <div
+      class="resultado"
+      *ngIf="respuestaIA">
+
+      <h3>🤖 Respuesta</h3>
+
+      <p>
+        {{ respuestaIA }}
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- REPORTE IA -->
+
+  <div class="card">
+
+    <h2>📑 Reporte Inteligente IA</h2>
+
+    <p>
+      Genera automáticamente un informe ejecutivo.
+    </p>
+
+    <button
+      class="ia"
+      (click)="generarReporteIA()">
+
+      📑 GENERAR REPORTE IA
+
+    </button>
+
+    <div
+      class="resultado-ia"
+      *ngIf="reporteIA">
+
+      <h3>📊 Reporte Ejecutivo</h3>
+
+      <pre>{{ reporteIA }}</pre>
+
+    </div>
+
+  </div>
+
+  <!-- VOZ -->
+
+  <div class="card">
+
+    <h2>🎤 Reporte por Voz</h2>
+
+    <p>
+      Presione el botón y haga una pregunta utilizando su voz.
+    </p>
+
+    <button
+      class="voz"
+      (click)="iniciarGrabacion()">
+
+      {{ grabando ? '🎙️ Escuchando...' : '🎤 Hablar' }}
+
+    </button>
+
+    <div
+      class="resultado"
+      *ngIf="textoReconocido">
+
+      <h3>📝 Pregunta detectada</h3>
+
+      <p>
+        {{ textoReconocido }}
+      </p>
+
+    </div>
+
+  </div>
+
+</div>

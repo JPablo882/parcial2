@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { environment } from '../../../environments/environment';
-
+import { ChangeDetectorRef } from '@angular/core';
 @Component({
   selector: 'app-taller-servicios',
   standalone: true,
@@ -15,7 +15,9 @@ export class TallerServiciosComponent implements OnInit {
   servicios: any[] = [];
   tallerId = '';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,
+     private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
   this.tallerId = localStorage.getItem('taller_id') || '';
@@ -23,22 +25,37 @@ export class TallerServiciosComponent implements OnInit {
   this.http.get<any[]>(`${environment.apiUrl}/servicios`)
     .subscribe({
       next: (servicios) => {
-        this.http.get<string[]>(`${environment.apiUrl}/taller/servicios/${this.tallerId}`)
-          .subscribe({
-            next: (seleccionados) => {
-              this.servicios = servicios.map(s => ({
-                ...s,
-                checked: seleccionados.includes(String(s.id))
-              }));
-            },
-            error: () => {
-              this.servicios = servicios.map(s => ({
-                ...s,
-                checked: false
-              }));
-            }
-          });
-      },
+
+  this.http.get<string[]>(
+    `${environment.apiUrl}/taller/servicios/${this.tallerId}`
+  )
+  .subscribe({
+
+    next: (seleccionados) => {
+
+      this.servicios = servicios.map(s => ({
+        ...s,
+        checked: seleccionados.includes(String(s.id))
+      }));
+
+      this.cdr.detectChanges();
+
+    },
+
+    error: () => {
+
+      this.servicios = servicios.map(s => ({
+        ...s,
+        checked: false
+      }));
+
+      this.cdr.detectChanges();
+
+    }
+
+  });
+
+},
       error: (err) => {
         console.error('ERROR CARGANDO SERVICIOS:', err);
         alert(err.error?.detail || 'Error cargando servicios');
@@ -55,7 +72,11 @@ export class TallerServiciosComponent implements OnInit {
       taller_id: this.tallerId,
       servicios: seleccionados
     }).subscribe(() => {
-      alert('Servicios guardados');
-    });
+
+  alert('Servicios guardados');
+
+  this.cdr.detectChanges();
+
+});
   }
 }

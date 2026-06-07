@@ -1,0 +1,78 @@
+<div class="contenedor">
+
+  <h2>Cotización de Reparación</h2>
+
+  <div class="card">
+
+    <label>Detalle del Problema</label>
+
+    <textarea
+      rows="4"
+      [(ngModel)]="descripcionProblema">
+    </textarea>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Items de Reparación</h3>
+
+    <div
+      class="item"
+      *ngFor="let item of items; let i = index">
+
+      <input
+        type="text"
+        placeholder="Descripción del servicio"
+        [(ngModel)]="item.descripcion_servicio">
+
+      <input
+        type="number"
+        placeholder="Costo"
+        [(ngModel)]="item.costo">
+
+      <button
+        class="btn-eliminar"
+        (click)="eliminarItem(i)">
+        X
+      </button>
+
+    </div>
+
+    <button
+      class="btn-agregar"
+      (click)="agregarItem()">
+      Añadir Item
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <label>Tiempo de entrega (días)</label>
+
+    <input
+      type="number"
+      [(ngModel)]="tiempoEntregaDias">
+
+  </div>
+
+  <div class="total">
+
+    Total: Bs {{ total }}
+
+  <div style="display:flex; gap:10px;">
+
+  <button
+    style="flex:1;background:red;color:white;"
+    (click)="rechazarCotizacion()">
+    Rechazar Solicitud
+  </button>
+
+  <button
+    style="flex:1;background:green;color:white;"
+    (click)="enviarCotizacion()">
+    Enviar Cotización
+  </button>
+
+</div>

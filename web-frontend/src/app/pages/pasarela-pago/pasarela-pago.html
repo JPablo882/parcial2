@@ -1,0 +1,84 @@
+<div class="contenedor">
+
+  <h1>💳 Pasarela de Pago</h1>
+
+  <div class="card">
+
+    <h2>
+      Monto a pagar:
+      Bs. {{ monto }}
+    </h2>
+
+    <label>
+
+      <input
+        type="radio"
+        [(ngModel)]="metodo"
+        value="tarjeta">
+
+      Tarjeta
+
+    </label>
+
+    <label>
+
+      <input
+        type="radio"
+        [(ngModel)]="metodo"
+        value="qr">
+
+      QR
+
+    </label>
+
+  </div>
+
+  <div
+    class="card"
+    *ngIf="metodo === 'tarjeta'">
+
+    <h2>💳 Pago con Tarjeta</h2>
+
+    <input
+      [(ngModel)]="numeroTarjeta"
+      placeholder="4242 4242 4242 4242">
+
+    <input
+      [(ngModel)]="fecha"
+      placeholder="12/28">
+
+    <input
+      [(ngModel)]="cvv"
+      placeholder="123">
+
+    <button
+      (click)="pagar()">
+
+      PAGAR
+
+    </button>
+
+  </div>
+
+  <div
+    class="card"
+    *ngIf="metodo === 'qr'">
+
+    <h2>📱 Pago por QR</h2>
+
+    <img
+      src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=PagoAuxilioVehicular"
+      alt="QR">
+
+    <br><br>
+
+    <button
+      (click)="pagar()">
+
+      SIMULAR PAGO QR
+
+    </button>
+
+  </div>
+
+</div>

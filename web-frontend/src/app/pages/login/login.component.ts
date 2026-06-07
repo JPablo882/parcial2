@@ -19,22 +19,24 @@ export class LoginComponent {
   constructor(private http: HttpClient, private router: Router) {}
 
  login() {
-  this.http.post<any>('https://auxilio-vehicular.onrender.com/api/login-web', {
-    email: this.email,
-    password: this.password
-  }).subscribe({
-    next: (res) => {
-      localStorage.setItem('token', res.token);
-      localStorage.setItem('user_id', res.user_id);
-      localStorage.setItem('taller_id', res.taller_id);
-      localStorage.setItem('role', res.role);
+    this.http.post<any>(`${environment.apiUrl}/login-web`, {
+      email: this.email,
+      password: this.password
+    }).subscribe({
+      next: (res) => {
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('user_id', res.user_id);
+        localStorage.setItem('taller_id', res.taller_id);
+        localStorage.setItem('role', res.role);
+        // 🚀 NUEVA LÍNEA: Guardamos el tipo de encargado que viene del backend
+        localStorage.setItem('tipo_encargado', res.tipo_encargado);
 
-      this.router.navigate(['/dashboard']);
-    },
-    error: (err) => {
-      console.error('ERROR LOGIN:', err);
-      alert(err.error?.detail || 'Credenciales incorrectas');
-    }
-  });
-}
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        console.error('ERROR LOGIN:', err);
+        alert(err.error?.detail || 'Credenciales incorrectas');
+      }
+    });
+  }
 }

@@ -86,10 +86,10 @@
        <!-- <input #tiempo type="number" placeholder="Minutos" /> -->
 
         <button
-          (click)="aceptarSolicitud(item, precio.value, item.tiempo_estimado_minutos || 0)"
-  style="background: green; color: white;">
-  Aceptar Solicitud
-        </button>
+  (click)="verSolicitud(item)"
+  style="background: #2563eb; color: white;">
+  Ver Solicitud
+</button>
       </div>
 
       <div *ngIf="ofertasEnviadas.includes(item.id)" class="enviado">

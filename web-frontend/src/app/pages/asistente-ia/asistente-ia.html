@@ -1,0 +1,42 @@
+<div class="chat-container">
+
+  <h1>🤖 Asistente IA</h1>
+
+  <div class="chat-box">
+
+    <div
+      *ngFor="let msg of mensajes"
+      class="mensaje"
+      [ngClass]="msg.tipo">
+
+      {{ msg.texto }}
+
+    </div>
+
+    <div
+      *ngIf="cargando"
+      class="mensaje ia">
+
+      Pensando...
+
+    </div>
+
+  </div>
+
+  <div class="input-box">
+
+    <input
+      [(ngModel)]="pregunta"
+      (keyup.enter)="enviarPregunta()"
+      placeholder="Pregunta algo sobre tu sistema..." />
+
+    <button
+      (click)="enviarPregunta()">
+
+      Enviar
+
+    </button>
+
+  </div>
+
+</div>

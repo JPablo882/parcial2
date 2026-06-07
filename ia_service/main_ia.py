@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Response, status
 import whisper
 import os
 import shutil
@@ -6,13 +6,14 @@ import requests
 import uuid
 import concurrent.futures
 import unicodedata
+import json
 
 app = FastAPI(title="IA Service")
 
 model = whisper.load_model("tiny")
 
-BACKEND_URL = "https://auxilio-vehicular.onrender.com/api/incidentes/crear-ia"
-
+# Modificación en ia_service\main_ia.py
+BACKEND_URL = "http://192.168.0.13:8000/api/incidentes/crear-ia"
 
 def normalizar(texto: str) -> str:
     if not texto:
@@ -56,6 +57,7 @@ def transcribir_audio(audio_path):
 
 @app.post("/ia/procesar-auxilio")
 async def procesar(
+    response: Response, # 🚀 Inyectamos la respuesta para poder alterar los códigos de estado
     cliente_id: str = Form(...),
     lat: float = Form(...),
     lng: float = Form(...),
@@ -98,22 +100,27 @@ async def procesar(
             "lng": lng,
             "descripcion": texto,
             "clasificacion": categoria,
-            "prioridad": prioridad
+            "prioridad": priority if 'priority' in locals() else prioridad
         }
 
+        # Petición a tu backend transaccional (Donde programaste los candados SQL de la base de datos)
         r = requests.post(BACKEND_URL, json=payload, timeout=15)
 
+        # 🚀 REPLICADOR DE INTEGRIDAD: Si el backend rebotó la solicitud (400 o 403),
+        # este microservicio adopta el mismo código de error para que Flutter lo cachee en su catch/else.
         if r.status_code != 200:
-            return {
-                "error": "Backend no aceptó el incidente",
-                "status_code": r.status_code,
-                "detalle": r.text
-            }
+            response.status_code = r.status_code
+            try:
+                # Intentamos pasar el mensaje original ("detail") que configuramos en Python
+                return r.json()
+            except Exception:
+                return {"detail": r.text}
 
         return r.json()
 
     except Exception as e:
         if audio_path and os.path.exists(audio_path):
             os.remove(audio_path)
-
-        return {"error": str(e)}
+        
+        response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        return {"detail": f"Error crítico en servicio de IA: {str(e)}"}

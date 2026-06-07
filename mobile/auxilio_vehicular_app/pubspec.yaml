@@ -36,9 +36,18 @@ dependencies:
   flutter_map: ^6.2.1
   latlong2: ^0.9.1
   record: ^6.1.0
-  speech_to_text: ^7.3.0
+  speech_to_text: 7.3.0
   path_provider: ^2.1.5
   image_picker: ^1.1.2
+  firebase_core: ^4.10.0
+  firebase_messaging: ^16.3.0
+  flutter_local_notifications: ^21.0.0
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
+  web_socket_channel: ^3.0.3
+  sqflite: ^2.4.2+1
+  path: ^1.9.1
+  connectivity_plus: ^7.1.1
 
   # Si vas a usar audio, asegúrate de que sea la versión estable
   # record: ^5.1.0 

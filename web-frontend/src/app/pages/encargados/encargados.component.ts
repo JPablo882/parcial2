@@ -16,7 +16,7 @@ export class EncargadosComponent implements OnInit {
   email = '';
   telefono = '';
   password = '';
-
+  tipoEncargado = 'tecnico'; // 🚀 Por defecto sugerimos Técnico
   encargados: any[] = [];
   esDueno = false;
   loading = true;
@@ -32,6 +32,7 @@ export class EncargadosComponent implements OnInit {
 
   verificarPermiso(): void {
     const userId = localStorage.getItem('user_id');
+    const tipoEncargadoLocal = localStorage.getItem('tipo_encargado'); 
 
     if (!userId) {
       this.loading = false;
@@ -40,7 +41,11 @@ export class EncargadosComponent implements OnInit {
 
     this.http.get<any>(`${this.API_URL}/taller/perfil/${userId}`).subscribe({
       next: (res) => {
-        this.esDueno = res.es_dueno === true;
+        const esDuenoDirecto = res.es_dueno === true; 
+        
+        // El formulario se abre tanto para el Dueño como para el Administrador
+        this.esDueno = esDuenoDirecto || tipoEncargadoLocal === 'administrador'; 
+
         localStorage.setItem('taller_id', res.id);
 
         if (this.esDueno) {
@@ -69,20 +74,17 @@ export class EncargadosComponent implements OnInit {
   }
 
   registrarEncargado(): void {
-    const tallerId = localStorage.getItem('taller_id');
-
-    if (!this.esDueno) {
-      alert('Solo el dueño del taller puede registrar encargados.');
-      return;
-    }
-
-    if (!tallerId) {
-      alert('No se encontró el taller asociado.');
-      return;
-    }
+    const tallerId = localStorage.getItem('taller_id') || '';
+    const tipoEncargadoLocal = localStorage.getItem('tipo_encargado');
 
     if (!this.nombre || !this.email || !this.password) {
       alert('Completa nombre, email y contraseña.');
+      return;
+    }
+
+    // 🚨 CONTROL VISUAL FRONTEND: Si es administrador e intenta burlar el select
+    if (tipoEncargadoLocal === 'administrador' && this.tipoEncargado === 'administrador') {
+      alert('Como administrador, solo tienes permitido registrar Técnicos.');
       return;
     }
 
@@ -90,23 +92,26 @@ export class EncargadosComponent implements OnInit {
 
     this.http.post(`${this.API_URL}/taller/encargados`, {
       taller_id: tallerId,
+      creador_id: localStorage.getItem('user_id'),
       nombre: this.nombre,
       email: this.email,
       telefono: this.telefono,
-      password: this.password
+      password: this.password,
+      tipo_encargado: this.tipoEncargado
     }).subscribe({
       next: () => {
-        alert('Encargado registrado correctamente');
+        alert('Personal registrado correctamente');
         this.nombre = '';
         this.email = '';
         this.telefono = '';
         this.password = '';
+        this.tipoEncargado = 'tecnico'; 
         this.guardando = false;
-        this.cargarEncargados(tallerId);
+        this.cargarEncargados(tallerId!);
       },
       error: (err) => {
         console.error(err);
-        alert('Error al registrar encargado');
+        alert(err.error?.detail || 'Error al registrar encargado');
         this.guardando = false;
       }
     });

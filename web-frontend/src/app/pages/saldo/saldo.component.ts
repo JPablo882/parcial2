@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
-
+import { ChangeDetectorRef } from '@angular/core';
 @Component({
   selector: 'app-saldo',
   standalone: true,
@@ -21,51 +22,72 @@ export class SaldoComponent implements OnInit {
   
   private API_URL = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+  private http: HttpClient,
+  private router: Router,
+  private cdr: ChangeDetectorRef
+) {}
 
   ngOnInit(): void {
-    const tallerId = localStorage.getItem('taller_id') || '05eed4ee-b1a6-4937-b3ab-39c723e3f711';
 
-    this.http.get<any>(`${this.API_URL}/taller/saldo/${tallerId}`)
-      .subscribe({
-        next: (res) => {
-          this.saldo = res.saldo || 0;
-          this.totalServicios = res.total_servicios || 0;
-          this.comision = res.comision || 0;
-          this.loading = false;
-        },
-        error: () => {
-          this.loading = false;
-        }
-      });
-  }
+  const tallerId =
+    localStorage.getItem('taller_id')
+    || '05eed4ee-b1a6-4937-b3ab-39c723e3f711';
+
+  console.log('TALLER ID:', tallerId);
+
+  this.http.get<any>(
+    `${this.API_URL}/taller/saldo/${tallerId}`
+  )
+  .subscribe({
+
+    next: (res) => {
+
+      console.log('RESPUESTA:', res);
+
+      this.saldo = res.saldo || 0;
+      this.totalServicios = res.total_servicios || 0;
+      this.comision = res.comision || 0;
+      this.loading = false;
+      this.cdr.detectChanges();
+
+    },
+
+    error: (err) => {
+
+      console.log('ERROR:', err);
+
+      this.loading = false;
+
+    }
+
+  });
+
+}
 
   recargarSaldo(): void {
-  const tallerId = localStorage.getItem('taller_id');
 
-  if (!tallerId) {
-    alert('ID de taller no encontrado');
+  if (
+    !this.montoRecarga ||
+    this.montoRecarga <= 0
+  ) {
+
+    alert(
+      'Ingresa un monto válido'
+    );
+
     return;
+
   }
 
-  if (!this.montoRecarga || this.montoRecarga <= 0) {
-    alert('Ingresa un monto válido');
-    return;
-  }
-
-  this.http.post<any>(`${this.API_URL}/taller/recargar-saldo`, {
-    taller_id: tallerId,
-    monto: this.montoRecarga
-  }).subscribe({
-    next: (res) => {
-      this.saldo = res.saldo || 0;
-      this.montoRecarga = 0;
-      alert('Saldo recargado correctamente');
-    },
-    error: (err) => {
-      console.error('ERROR RECARGA:', err);
-      alert(err.error?.detail || 'Error al recargar saldo');
+  this.router.navigate(
+    ['/pasarela-pago'],
+    {
+      queryParams: {
+        monto: this.montoRecarga
+      }
     }
-  });
+  );
+
 }
 }

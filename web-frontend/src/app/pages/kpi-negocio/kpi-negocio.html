@@ -1,0 +1,94 @@
+<div class="contenedor">
+
+  <h1>📊 KPI DEL NEGOCIO</h1>
+
+  <p>
+    Dashboard ejecutivo con métricas y gráficos del sistema.
+  </p>
+
+  <div *ngIf="loading">
+    Cargando métricas...
+  </div>
+
+  <div *ngIf="!loading && kpi">
+
+    <!-- TARJETAS KPI -->
+
+    <div class="grid">
+
+      <div class="card">
+        <h2>🚨 Incidentes</h2>
+        <h1>{{ kpi.incidentes }}</h1>
+      </div>
+
+      <div class="card">
+        <h2>✅ Finalizados</h2>
+        <h1>{{ kpi.finalizados }}</h1>
+      </div>
+
+      <div class="card">
+        <h2>📄 Cotizaciones</h2>
+        <h1>{{ kpi.cotizaciones }}</h1>
+      </div>
+
+      <div class="card">
+        <h2>🎯 Aceptadas</h2>
+        <h1>{{ kpi.aceptadas }}</h1>
+      </div>
+
+      <div class="card">
+        <h2>💰 Ingresos</h2>
+        <h1>Bs. {{ kpi.ingresos }}</h1>
+      </div>
+
+      <div class="card">
+        <h2>🏦 Comisiones</h2>
+        <h1>Bs. {{ kpi.comisiones }}</h1>
+      </div>
+
+      <div class="card">
+        <h2>📈 % Aceptación</h2>
+        <h1>{{ kpi.porcentaje_aceptacion }}%</h1>
+      </div>
+
+    </div>
+
+    <hr>
+
+    <h2>🥧 Estado de Cotizaciones</h2>
+
+    <div style="background:#fff;padding:20px;border-radius:10px;">
+      <canvas
+        id="graficoCotizaciones"
+        width="500"
+        height="300">
+      </canvas>
+    </div>
+
+    <br>
+
+    <h2>📊 Estado de Incidentes</h2>
+
+    <div style="background:#fff;padding:20px;border-radius:10px;">
+      <canvas
+        id="graficoIncidentes"
+        width="500"
+        height="300">
+      </canvas>
+    </div>
+
+    <br>
+
+    <h2>💰 Finanzas del Sistema</h2>
+
+    <div style="background:#fff;padding:20px;border-radius:10px;">
+      <canvas
+        id="graficoFinanzas"
+        width="500"
+        height="300">
+      </canvas>
+    </div>
+
+  </div>
+
+</div>

@@ -1,41 +1,72 @@
-<p>saldo works!</p>
 <div class="saldo-page">
-  <h1>Saldo del Taller</h1>
-  <p>Resumen de ganancias y comisión de plataforma.</p>
+
+  <h1>💰 Saldo del Taller</h1>
+
+  <p>
+    Resumen de ganancias, comisiones y recargas de saldo.
+  </p>
 
   <div *ngIf="loading" class="card">
-    Cargando saldo...
+    Cargando información...
   </div>
 
   <div *ngIf="!loading" class="cards">
+
     <div class="card main">
       <span>Saldo disponible</span>
-      <h2>Bs. {{ saldo | number:'1.2-2' }}</h2>
+      <h2>
+        Bs. {{ saldo | number:'1.2-2' }}
+      </h2>
     </div>
 
     <div class="card">
       <span>Total servicios</span>
-      <h3>Bs. {{ totalServicios | number:'1.2-2' }}</h3>
+      <h3>
+        Bs. {{ totalServicios | number:'1.2-2' }}
+      </h3>
     </div>
 
     <div class="card">
-      <span>Comisión plataforma 10%</span>
-      <h3>Bs. {{ comision | number:'1.2-2' }}</h3>
+      <span>Comisión plataforma (10%)</span>
+      <h3>
+        Bs. {{ comision | number:'1.2-2' }}
+      </h3>
     </div>
+
   </div>
 
   <div class="card recarga-card">
-    <h2>Recargar saldo</h2>
-    <p>Ingresa un monto para aumentar el saldo disponible del taller.</p>
+
+    <h2>💳 Recargar saldo</h2>
+
+    <p>
+      Ingresa un monto y serás redirigido a Stripe para realizar el pago.
+    </p>
 
     <input
       type="number"
       [(ngModel)]="montoRecarga"
       placeholder="Monto Bs."
-    />
+      min="1">
 
-    <button (click)="recargarSaldo()">
-      Recargar saldo
+    <button
+      class="btn-recargar"
+      (click)="recargarSaldo()">
+
+      💳 Pagar con Stripe
+
     </button>
+
+    <div
+      *ngIf="montoRecarga > 0"
+      class="preview">
+
+      <strong>Monto a pagar:</strong>
+
+      Bs. {{ montoRecarga | number:'1.2-2' }}
+
+    </div>
+
   </div>
+
 </div>
