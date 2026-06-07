@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 
 @Injectable({ providedIn: 'root' })
 export class IncidentService {
-  API_URL = 'http://localhost:8000/api';
+  API_URL = 'http://3.138.184.140:8000/api';
 
   constructor(private http: HttpClient) {}
 

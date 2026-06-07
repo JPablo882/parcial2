@@ -20,7 +20,7 @@ export class TallerDashboard implements OnInit {
 
   // Método para cargar incidentes desde el backend
   cargarIncidentes() {
-    this.http.get('http://localhost:8000/incidentes')
+    this.http.get('http://3.138.184.140:8000/incidentes')
       .subscribe({
         next: (data: any) => {
           this.incidentes = data;
@@ -56,7 +56,7 @@ export class TallerDashboard implements OnInit {
       taller_id: 1  // Temporal, después con autenticación
     };
 
-    this.http.post('http://localhost:8000/ofertas', oferta)
+    this.http.post('http://3.138.184.140:8000/ofertas', oferta)
       .subscribe({
         next: (response) => {
           alert('✅ Oferta enviada correctamente');

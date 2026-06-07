@@ -17,7 +17,7 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
 })
 export class Cotizacion implements OnInit {
 
-  apiUrl = 'http://localhost:8000/api/cotizaciones';
+  apiUrl = 'http://3.138.184.140:8000/api/cotizaciones';
 
   incidenteId = '';
 

@@ -16,7 +16,7 @@ import * as L from 'leaflet';
 })
 export class FrecuenciaAccidentes implements OnInit {
 
-  apiUrl = "http://192.168.0.13:8000/api";
+  apiUrl = "http://3.138.184.140:8000/api";///aqui
 
   accidentes: any[] = [];
 
