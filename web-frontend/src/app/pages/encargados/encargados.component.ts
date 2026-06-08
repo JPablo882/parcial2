@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'app-encargados',
@@ -24,10 +25,14 @@ export class EncargadosComponent implements OnInit {
 
   private API_URL = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.verificarPermiso();
+    setTimeout(() => {
+    this.cdr.detectChanges();
+  }, 0);
+
+  this.verificarPermiso();
   }
 
   verificarPermiso(): void {
@@ -52,10 +57,12 @@ export class EncargadosComponent implements OnInit {
           this.cargarEncargados(res.id);
         } else {
           this.loading = false;
+          this.cdr.detectChanges();
         }
       },
       error: () => {
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -65,10 +72,12 @@ export class EncargadosComponent implements OnInit {
       next: (res) => {
         this.encargados = res || [];
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: () => {
         this.encargados = [];
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -107,12 +116,14 @@ export class EncargadosComponent implements OnInit {
         this.password = '';
         this.tipoEncargado = 'tecnico'; 
         this.guardando = false;
+        this.cdr.detectChanges();
         this.cargarEncargados(tallerId!);
       },
       error: (err) => {
         console.error(err);
         alert(err.error?.detail || 'Error al registrar encargado');
         this.guardando = false;
+        this.cdr.detectChanges();
       }
     });
   }

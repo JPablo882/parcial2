@@ -34,7 +34,7 @@ export class Reportes {
   descargarPDF(): void {
 
     window.open(
-      'http://127.0.0.1:8000/api/reporte-pdf',
+      'http://3.138.184.140:8000/api/reporte-pdf',
       '_blank'
     );
 
@@ -43,7 +43,7 @@ export class Reportes {
   descargarExcel(): void {
 
     window.open(
-      'http://127.0.0.1:8000/api/reporte-excel',
+      'http://3.138.184.140:8000/api/reporte-excel',
       '_blank'
     );
 
@@ -52,7 +52,7 @@ export class Reportes {
   descargarBackup(): void {
 
     window.open(
-      'http://127.0.0.1:8000/api/backup',
+      'http://3.138.184.140:8000/api/backup',
       '_blank'
     );
 
@@ -74,7 +74,7 @@ export class Reportes {
     );
 
     this.http.post(
-      'http://127.0.0.1:8000/api/restaurar-backup',
+      'http://3.138.184.140:8000/api/restaurar-backup',
       formData
     ).subscribe({
 
@@ -183,7 +183,7 @@ export class Reportes {
     }
 
     this.http.post<any>(
-      'http://127.0.0.1:8000/api/chat-ia',
+      'http://3.138.184.140:8000/api/chat-ia',
       {
         pregunta: texto
       }
@@ -216,7 +216,7 @@ export class Reportes {
   generarReporteIA(): void {
 
     this.http.get<any>(
-      'http://127.0.0.1:8000/api/reporte-inteligente'
+      'http://3.138.184.140:8000/api/reporte-inteligente'
     )
     .subscribe({
 

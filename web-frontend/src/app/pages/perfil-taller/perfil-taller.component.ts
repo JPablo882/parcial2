@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-
+import { ChangeDetectorRef } from '@angular/core';
 @Component({
   selector: 'app-perfil-taller',
   standalone: true,
@@ -30,10 +30,14 @@ export class PerfilTallerComponent implements OnInit {
     disponible: true
   };
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.cargarPerfil();
+    setTimeout(() => {
+    this.cdr.detectChanges();
+  }, 0);
+
+  this.cargarPerfil();
   }
 
   cargarPerfil(): void {
@@ -57,11 +61,13 @@ export class PerfilTallerComponent implements OnInit {
 
           localStorage.setItem('taller_id', res.id);
           this.loading = false;
+            this.cdr.detectChanges();
         },
         error: (err) => {
           console.error(err);
           this.error = 'No se pudo cargar el perfil del taller.';
           this.loading = false;
+          this.cdr.detectChanges();
         }
       });
   }
@@ -101,11 +107,13 @@ export class PerfilTallerComponent implements OnInit {
         next: () => {
           this.exito = 'Perfil actualizado correctamente.';
           this.guardando = false;
+          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error(err);
           this.error = 'Error al guardar el perfil.';
           this.guardando = false;
+          this.cdr.detectChanges();
         }
       });
   }

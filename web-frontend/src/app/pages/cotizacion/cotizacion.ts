@@ -102,7 +102,7 @@ export class Cotizacion implements OnInit {
     console.log('PAYLOAD:', payload);
 
     this.http.post(
-    this.apiUrl, // 🚀 Al usar solo la variable, viajará limpio como http://localhost:5000/api/cotizaciones
+    this.apiUrl, // 🚀 Al usar solo la variable, viajará limpio como http://3.138.184.140:8000:5000/api/cotizaciones
     payload
     )
     .subscribe({

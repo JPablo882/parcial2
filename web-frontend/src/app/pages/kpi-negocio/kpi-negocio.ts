@@ -40,42 +40,59 @@ export class KpiNegocio implements OnInit {
 
   ngOnInit(): void {
 
-    this.http.get<any>(
-      `${this.API_URL}/kpi-negocio`
-    )
-    .subscribe({
+  const tallerId = localStorage.getItem('taller_id');
 
-      next: (resp) => {
+  console.log('TALLER KPI:', tallerId);
 
-  this.kpi = resp;
+  if (!tallerId) {
 
-  this.loading = false;
+    console.error('No existe taller_id en localStorage');
 
-  this.cdr.detectChanges();
+    this.loading = false;
 
-  setTimeout(() => {
-
-    console.log(
-      document.getElementById('graficoCotizaciones')
-    );
-
-    this.crearGraficos();
-
-  }, 500);
-
-},
-
-      error: (err) => {
-
-        console.error(err);
-
-        this.loading = false;
-
-      }
-
-    });
-
+    return;
   }
+
+  this.http.get<any>(
+    `${this.API_URL}/kpi-negocio/${tallerId}`
+  )
+  .subscribe({
+
+    next: (resp) => {
+
+      console.log('KPI:', resp);
+
+      this.kpi = resp;
+
+      this.loading = false;
+
+      this.cdr.detectChanges();
+
+      setTimeout(() => {
+
+        console.log(
+          document.getElementById('graficoCotizaciones')
+        );
+
+        this.crearGraficos();
+
+      }, 500);
+
+    },
+
+    error: (err) => {
+
+      console.error('ERROR KPI:', err);
+
+      this.loading = false;
+
+      this.cdr.detectChanges();
+
+    }
+
+  });
+
+}
 
   crearGraficos(): void {
 

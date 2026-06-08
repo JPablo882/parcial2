@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-
+import { ChangeDetectorRef } from '@angular/core';
 @Component({
   selector: 'app-solicitudes-atendiendo',
   standalone: true,
@@ -17,7 +17,7 @@ export class SolicitudesAtendiendoComponent implements OnInit, OnDestroy {
   private API_URL = environment.apiUrl;
   intervalId: any;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.cargarSolicitudes();
@@ -41,10 +41,12 @@ export class SolicitudesAtendiendoComponent implements OnInit, OnDestroy {
         next: (res) => {
           this.solicitudes = res || [];
           this.loading = false;
+          this.cdr.detectChanges();
         },
         error: () => {
           this.solicitudes = [];
           this.loading = false;
+          this.cdr.detectChanges();
         }
       });
   }
@@ -59,6 +61,7 @@ export class SolicitudesAtendiendoComponent implements OnInit, OnDestroy {
           // Filtramos localmente para quitarlo de la vista al instante
           this.solicitudes = this.solicitudes.filter(s => s.id !== id);
           this.cargarSolicitudes();
+          this.cdr.detectChanges();
         },
         error: () => alert('No se pudo finalizar el servicio.')
       });

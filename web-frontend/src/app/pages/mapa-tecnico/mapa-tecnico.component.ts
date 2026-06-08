@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { ChangeDetectorRef } from '@angular/core';
 declare var L: any;
 
 @Component({
@@ -24,11 +25,17 @@ export class MapaTecnicoComponent implements OnInit, OnDestroy {
   private watchId!: number;
   private API_URL = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
-    this.inicializarMapa();
-    this.cargarFichasDisponibles();
+    setTimeout(() => {
+    this.cdr.detectChanges();
+  }, 0);
+
+  this.inicializarMapa();
+  this.cargarFichasDisponibles();
   }
 
   inicializarMapa(): void {
@@ -46,9 +53,11 @@ export class MapaTecnicoComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.solicitudes = res || [];
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: () => {
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -102,9 +111,11 @@ export class MapaTecnicoComponent implements OnInit, OnDestroy {
         [latCliente, lngCliente]
       ]);
       this.map.fitBounds(bounds, { padding: [50, 50] });
+      this.cdr.detectChanges();
     } else {
       console.warn("🚨 Coordenadas del cliente inválidas o ausentes en la ficha.");
       this.map.setView([latTaller, lngTaller], 14);
+      this.cdr.detectChanges();
     }
   }
 
@@ -123,11 +134,14 @@ export class MapaTecnicoComponent implements OnInit, OnDestroy {
       next: () => {
         alert('¡Iniciando viaje! Tu ubicación se transmitirá al cliente en tiempo real.');
         this.transmitiendo = true;
+        this.cdr.detectChanges();
         this.conectarWebSocketEmisor(incidenteId);
       },
       error: (err) => {
         alert(err.error?.detail || 'Esta ficha ya fue tomada por otro técnico.');
+        this.cdr.detectChanges();
       }
+      
     });
   }
 
@@ -174,6 +188,7 @@ this.tecnicoMarker = L.marker([lat, lng], {
     shadowSize: [41, 41]
   })
 }).addTo(this.map).bindPopup('<b>Tu Posición (Técnico)</b>');
+ this.cdr.detectChanges();
 
       // 📡 EMISIÓN AL WEBSOCKET: Lo mandamos para que el cliente lo vea en Flutter
       const payload = { incidente_id: incidenteId, latitud: lat, longitud: lng, tipo: 'tecnico_movimiento' };
